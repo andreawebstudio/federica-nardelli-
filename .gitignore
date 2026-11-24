@@ -1,0 +1,6 @@
+# Strumenti locali
+.claude/
+.vercel/
+.env
+.env.*
+node_modules/
