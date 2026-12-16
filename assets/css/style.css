@@ -403,6 +403,26 @@ h1, h2, h3 {
 .target:hover .premium-icon { color: var(--raspberry); }
 .target:hover .premium-icon::before { transform: scale(1.08); border-color: var(--coral); }
 
+.swipe-hint { display: none; }
+@media (max-width: 760px) {
+  /* carosello a swipe: il bordo della scheda successiva resta visibile */
+  .grid-3.targets {
+    display: flex; gap: 12px; max-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 18px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .targets::-webkit-scrollbar { display: none; }
+  .targets .target { flex: 0 0 calc(100% - 28px); scroll-snap-align: start; }
+  .js .targets .reveal { opacity: 1; transform: none; }
+  .swipe-hint {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--burgundy);
+  }
+  .swipe-hint .icon { width: 18px; height: 18px; color: var(--raspberry); animation: swipe-nudge 1.6s var(--ease) infinite; }
+}
+@keyframes swipe-nudge { 50% { transform: translateX(6px); } }
+
 /* Servizi */
 .services { max-width: 1000px; margin-inline: auto; grid-auto-rows: 1fr; }
 .service .card-media { aspect-ratio: 20 / 9; overflow: hidden; background: var(--blush); }
@@ -891,6 +911,13 @@ body.dialog-open { overflow: hidden; }
 .carousel-btn:hover:not([disabled]) { background: var(--burgundy); color: var(--white); }
 .carousel-btn[disabled] { opacity: .35; cursor: default; }
 .reviews .section-cta { margin-top: 32px; }
+.reviews-link .icon { display: none; }
+@media (max-width: 700px) {
+  .reviews-link { display: inline-grid; grid-template-columns: auto auto; gap: 10px; padding: 16px 24px; }
+  .reviews-link .icon { display: block; width: 20px; height: 20px; color: var(--raspberry); }
+  .reviews-link > span:not(.sr-only) { white-space: nowrap; }
+  .reviews-link .md-logo { grid-column: 1 / -1; justify-self: center; height: 22px; }
+}
 @media (max-width: 1000px) { .carousel-track { --per: 2; } }
 @media (max-width: 700px) {
   .carousel-track { --per: 1; --gap: 12px; }
