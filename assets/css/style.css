@@ -941,6 +941,19 @@ body.dialog-open { overflow: hidden; }
 .cookie-banner h2 { font-size: 20px; margin-bottom: 8px; }
 .cookie-banner p { font-size: 14px; line-height: 1.6; margin: 0 0 18px; color: var(--text-soft); }
 .cookie-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (min-width: 861px) {
+  /* barra orizzontale a tutta larghezza, contenuto centrato */
+  .cookie-banner {
+    left: 0; right: 0; bottom: 0; width: auto;
+    border: 0; border-top: 1px solid var(--line-strong); border-radius: 0;
+    box-shadow: 0 -12px 40px -20px rgba(48, 41, 45, .35);
+    padding: 20px max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    display: grid; grid-template-columns: 1fr auto; column-gap: clamp(32px, 4vw, 64px); align-items: center;
+  }
+  .cookie-banner h2 { grid-column: 1; margin-bottom: 4px; }
+  .cookie-banner p { grid-column: 1; margin: 0; }
+  .cookie-actions { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 136px 136px; }
+}
 @media (max-width: 560px) {
   .cookie-banner { left: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 18px; }
   .cookie-banner p { font-size: 13.5px; margin-bottom: 14px; }
