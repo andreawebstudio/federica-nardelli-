@@ -32,7 +32,7 @@
       toggle.focus();
     }
   });
-  window.matchMedia('(min-width: 1100px)').addEventListener('change', function (mq) {
+  window.matchMedia('(min-width: 1240px)').addEventListener('change', function (mq) {
     if (mq.matches) setMenu(false);
   });
 
@@ -82,6 +82,8 @@
 
     function open() {
       panel.hidden = false;
+      // la scheda cresce se l'elenco è più alto del contenuto di partenza
+      card.style.minHeight = panel.scrollHeight + 'px';
       openBtn.setAttribute('aria-expanded', 'true');
       requestAnimationFrame(function () { panel.classList.add('is-open'); });
       closeBtn.focus({ preventScroll: true });
@@ -89,7 +91,7 @@
     function close() {
       panel.classList.remove('is-open');
       openBtn.setAttribute('aria-expanded', 'false');
-      setTimeout(function () { panel.hidden = true; }, reduceMotion ? 0 : 350);
+      setTimeout(function () { panel.hidden = true; card.style.minHeight = ''; }, reduceMotion ? 0 : 350);
       openBtn.focus({ preventScroll: true });
     }
     openBtn.addEventListener('click', open);
@@ -131,6 +133,53 @@
       window.addEventListener('resize', updateSteps);
       updateSteps();
     }
+  }
+
+  /* ---------- Recensioni: frecce su desktop, swipe su mobile ---------- */
+  var reviews = document.getElementById('reviews');
+  if (reviews) {
+    var track = reviews.querySelector('.carousel-track');
+    var items = track.children;
+    var btns = reviews.querySelectorAll('.carousel-btn');
+
+    var target = null;
+    var settle;
+
+    function stepWidth() { return items[1].offsetLeft - items[0].offsetLeft; }
+    function perView() { return Math.max(1, Math.round(track.clientWidth / stepWidth())); }
+    function updateReviews() {
+      var per = perView();
+      var first = Math.min(Math.round(track.scrollLeft / stepWidth()), items.length - per);
+      btns[0].disabled = first <= 0;
+      btns[1].disabled = first >= items.length - per;
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        // con clic ravvicinati si riparte dalla destinazione, non dalla posizione intermedia
+        var from = target === null ? Math.round(track.scrollLeft / stepWidth()) : target;
+        target = Math.max(0, Math.min(items.length - perView(), from + Number(b.dataset.dir) * perView()));
+        clearTimeout(settle);
+        settle = setTimeout(function () { target = null; }, 1500);
+        track.scrollTo({ left: target * stepWidth(), behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    });
+    track.addEventListener('scroll', updateReviews, { passive: true });
+    window.addEventListener('resize', updateReviews);
+    updateReviews();
+  }
+
+  /* ---------- Formazione ed esperienza: finestra ---------- */
+  var cv = document.getElementById('cv-dialog');
+  if (cv) {
+    document.getElementById('cv-open').addEventListener('click', function () {
+      cv.showModal();
+      cv.scrollTop = 0;
+      document.body.classList.add('dialog-open');
+    });
+    cv.addEventListener('click', function (e) {
+      if (e.target === cv || e.target.closest('.cv-close')) cv.close();
+    });
+    cv.addEventListener('close', function () { document.body.classList.remove('dialog-open'); });
   }
 
   /* ---------- FAQ: apertura fluida ---------- */
@@ -183,33 +232,25 @@
         return;
       }
 
-      var data = {};
-      new FormData(form).forEach(function (v, k) { data[k] = v; });
-      data.privacy = form.querySelector('#cf-privacy').checked;
-
       submit.disabled = true;
       setStatus('Invio in corso…');
 
-      fetch(form.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      })
+      fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
         .then(function (res) {
-          return res.json().catch(function () { return {}; }).then(function (body) {
-            if (!res.ok) throw new Error(body.error || 'Non è stato possibile inviare la richiesta. Riprova più tardi.');
-            return body;
-          });
+          if (!res.ok) throw new Error(res.status);
+          return res.json().catch(function () { return {}; });
+        })
+        .then(function (body) {
+          // FormSubmit risponde { success: "true" | "false", message }
+          if (String(body.success) === 'false') throw new Error(body.message);
         })
         .then(function () {
           form.reset();
           form.querySelectorAll('[aria-invalid]').forEach(function (f) { f.removeAttribute('aria-invalid'); });
           setStatus('Grazie, la tua richiesta è stata inviata. Riceverai una risposta al più presto.', 'success');
         })
-        .catch(function (err) {
-          setStatus(err.message && err.message !== 'Failed to fetch'
-            ? err.message
-            : 'Non è stato possibile inviare la richiesta. Riprova più tardi.', 'error');
+        .catch(function () {
+          setStatus('Non è stato possibile inviare la richiesta. Riprova più tardi.', 'error');
         })
         .finally(function () { submit.disabled = false; });
     });
